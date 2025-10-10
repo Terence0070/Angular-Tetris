@@ -1,0 +1,21 @@
+<div class="container">
+  <h1>{{ title }}</h1>
+
+  <div class="game">
+    <div class="grid">
+      <div *ngFor="let c of cells; let i = index" class="cell" [ngClass]="c"></div>
+    </div>
+
+    <div class="side">
+      <div class="controls">
+        <button (click)="start()">Start</button>
+        <button (click)="pause()">Pause</button>
+        <button (click)="reset()">Reset</button>
+      </div>
+      <div class="score">Score: {{ score }}</div>
+      <div class="help">Contrôles: ← → ↓ rotate: ↑ ou X, drop: espace, pause: P</div>
+    </div>
+  </div>
+
+  <div *ngIf="isGameOver" class="overlay">Game Over — Score: {{ score }}</div>
+</div>
