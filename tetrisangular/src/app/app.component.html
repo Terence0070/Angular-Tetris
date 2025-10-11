@@ -2,20 +2,88 @@
   <h1>{{ title }}</h1>
 
   <div class="game">
-    <div class="grid">
-      <div *ngFor="let c of cells; let i = index" class="cell" [ngClass]="c"></div>
+    <!-- Hold Box -->
+    <div class="hold-box">
+      <h3>HOLD (C/Shift)</h3>
+      <div class="preview-grid">
+        <div *ngFor="let c of getHoldPreviewCells()" 
+             class="preview-cell" 
+             [ngClass]="c"></div>
+      </div>
     </div>
 
+    <div class="game-center">
+      <!-- Main Grid -->
+      <div class="grid">
+        <div *ngFor="let c of cells; let i = index" 
+             class="cell" 
+             [ngClass]="c"></div>
+      </div>
+
+      <!-- Action Message -->
+      <div class="action-message" 
+           [class.danger]="dangerZone && !actionMessage" 
+           [class.warning]="warningZone && !dangerZone && !actionMessage"
+           [class.show]="actionMessage || dangerZone || warningZone">
+        <span *ngIf="actionMessage">{{ actionMessage }}</span>
+        <span *ngIf="!actionMessage && dangerZone" class="danger-text">⚠️ DANGER ⚠️</span>
+        <span *ngIf="!actionMessage && !dangerZone && warningZone" class="warning-text">⚡ ATTENTION ⚡</span>
+      </div>
+    </div>
+
+    <!-- Side Panel -->
     <div class="side">
+      <div class="info-panel">
+        <div class="stat">
+          <span class="label">Score:</span>
+          <span class="value">{{ score }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">Niveau:</span>
+          <span class="value">{{ level }}</span>
+        </div>
+        <div class="stat">
+          <span class="label">Lignes:</span>
+          <span class="value">{{ linesCleared }}</span>
+        </div>
+      </div>
+
+      <div class="next-pieces">
+        <h3>PROCHAINES</h3>
+        <div *ngFor="let nextIdx of nextQueue" class="next-preview">
+          <div class="preview-grid">
+            <div *ngFor="let c of getPreviewCells(nextIdx)" 
+                 class="preview-cell" 
+                 [ngClass]="c"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="controls">
-        <button (click)="start()">Start</button>
-        <button (click)="pause()">Pause</button>
+        <button (click)="start()" [disabled]="isRunning && !isGameOver">Start</button>
+        <button (click)="pause()" [disabled]="!isRunning">Pause</button>
         <button (click)="reset()">Reset</button>
       </div>
-      <div class="score">Score: {{ score }}</div>
-      <div class="help">Contrôles: ← → ↓ rotate: ↑ ou X, drop: espace, pause: P</div>
+
+      <div class="help">
+        <h4>Contrôles:</h4>
+        <p>← → : Déplacer</p>
+        <p>↓ : Descendre</p>
+        <p>↑/X : Rotation</p>
+        <p>Espace : Drop</p>
+        <p>C/Shift : Hold</p>
+        <p>P : Pause</p>
+      </div>
     </div>
   </div>
 
-  <div *ngIf="isGameOver" class="overlay">Game Over — Score: {{ score }}</div>
+  <div *ngIf="isGameOver" class="overlay">
+    <div class="game-over">
+      <h2>Game Over</h2>
+      <p>Score: {{ score }}</p>
+      <p>Niveau: {{ level }}</p>
+      <p>Lignes: {{ linesCleared }}</p>
+      <button (click)="reset()">Rejouer</button>
+    </div>
+  </div>
 </div>
