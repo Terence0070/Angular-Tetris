@@ -1,7 +1,7 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-type Tetromino = number[][];
+type Tetromino = number[][]; // Premier élément -> La rotation. Le second élément -> La position de chaque bloc
 
 @Component({
   selector: 'app-root',
@@ -21,18 +21,59 @@ export class AppComponent implements OnInit, OnDestroy {
 
   tetrominoes: Tetromino[] = [
     // L
-    [[1, this.width+1, this.width*2+1, 2], [this.width, this.width+1, this.width+2, this.width*2+2], [1, this.width+1, this.width*2+1, this.width*2], [this.width, this.width*2, this.width*2+1, this.width*2+2]],
+    [
+      [1, this.width + 1, this.width * 2 + 1, 2],
+      [this.width, this.width + 1, this.width + 2, this.width * 2 + 2],
+      [1, this.width + 1, this.width * 2 + 1, this.width * 2],
+      [this.width, this.width * 2, this.width * 2 + 1, this.width * 2 + 2]
+    ],
     // Z
-    [[0, this.width, this.width+1, this.width*2+1], [this.width+1, this.width+2, this.width*2, this.width*2+1], [0, this.width, this.width+1, this.width*2+1], [this.width+1, this.width+2, this.width*2, this.width*2+1]],
+    [
+      [0, this.width, this.width + 1, this.width * 2 + 1],
+      [this.width + 1, this.width + 2, this.width * 2, this.width * 2 + 1],
+      [0, this.width, this.width + 1, this.width * 2 + 1],
+      [this.width + 1, this.width + 2, this.width * 2, this.width * 2 + 1]
+    ],
     // T
-    [[1, this.width, this.width+1, this.width+2], [1, this.width+1, this.width+2, this.width*2+1], [this.width, this.width+1, this.width+2, this.width*2+1], [1, this.width, this.width+1, this.width*2+1]],
+    [
+      [1, this.width, this.width + 1, this.width + 2],
+      [1, this.width + 1, this.width + 2, this.width * 2 + 1],
+      [this.width, this.width + 1, this.width + 2, this.width * 2 + 1],
+      [1, this.width, this.width + 1, this.width * 2 + 1]
+    ],
     // O
-    [[0,1,this.width, this.width+1], [0,1,this.width, this.width+1], [0,1,this.width, this.width+1], [0,1,this.width, this.width+1]],
+    [
+      [0, 1, this.width, this.width + 1],
+      [0, 1, this.width, this.width + 1],
+      [0, 1, this.width, this.width + 1],
+      [0, 1, this.width, this.width + 1]
+    ],
     // I
-    [[1, this.width+1, this.width*2+1, this.width*3+1], [this.width, this.width+1, this.width+2, this.width+3], [1, this.width+1, this.width*2+1, this.width*3+1], [this.width, this.width+1, this.width+2, this.width+3]]
+    [
+      [1, this.width + 1, this.width * 2 + 1, this.width * 3 + 1],
+      [this.width, this.width + 1, this.width + 2, this.width + 3],
+      [1, this.width + 1, this.width * 2 + 1, this.width * 3 + 1],
+      [this.width, this.width + 1, this.width + 2, this.width + 3]
+    ],
+    // S
+    [
+      [0, 1, this.width + 1, this.width + 2],
+      [1, this.width, this.width + 1, this.width * 2],
+      [0, 1, this.width + 1, this.width + 2],
+      [1, this.width, this.width + 1, this.width * 2]
+    ],
+    // J
+    [
+      [0, this.width, this.width * 2, this.width * 2 + 1],
+      [this.width, this.width + 1, this.width + 2, this.width * 2],
+      [0, 1, this.width + 1, this.width * 2 + 1],
+      [this.width + 2, this.width * 2, this.width * 2 + 1, this.width * 2 + 2]
+    ]
   ];
 
-  colors = ['cyan','orange','red','purple','yellow'];
+
+
+  colors = ['cyan','orange','red','purple','yellow', 'green','blue'];
 
   currentRotation = 0;
   currentTetromino!: number[];
@@ -157,17 +198,29 @@ export class AppComponent implements OnInit, OnDestroy {
     this.clearActive();
     const nextRotation = (this.currentRotation + 1) % 4;
     const next = this.tetrominoes[this.currentTetrominoIndex][nextRotation];
-    const kicks = [0, -1, 1, -2, 2];
+
+    const posX = this.currentPosition % this.width;
+    const maxX = Math.max(...next.map(i => (this.currentPosition + i) % this.width));
+    const minX = Math.min(...next.map(i => (this.currentPosition + i) % this.width));
+
+    if (posX + (maxX - minX) >= this.width || posX + minX < 0) {
+      this.draw();
+      return;
+    }
+
+    const kicks = [0, -1, 1];
     for (let k of kicks) {
-      if (!this.collision(this.currentPosition + k, next) && !this.edgeCollision(0, this.currentPosition + k, next)) {
+      if (!this.collision(this.currentPosition + k, next)) {
         this.currentRotation = nextRotation;
         this.currentTetromino = next;
         this.currentPosition += k;
         break;
       }
     }
+
     this.draw();
   }
+
 
   edgeCollision(direction: number, pos = this.currentPosition, shape = this.currentTetromino) {
     for (let i of shape) {

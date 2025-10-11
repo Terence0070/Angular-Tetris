@@ -42,6 +42,8 @@ h1 {
 .cell.red { background: red; }
 .cell.purple { background: purple; }
 .cell.yellow { background: yellow; }
+.cell.green { background: green; }
+.cell.blue { background: blue; }
 
 .side {
   margin-left: 20px;
