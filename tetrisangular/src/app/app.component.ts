@@ -179,6 +179,7 @@ export class AppComponent implements OnInit, OnDestroy {
    * Réinitialise complètement le jeu
    */
   reset() {
+    this.isRunning = false;
     this.stopLoop();                     // Arrêter le timer
     this.initGrid();                     // Recréer une grille vide
     this.score = 0;                      // Remettre le score à 0
@@ -394,11 +395,45 @@ export class AppComponent implements OnInit, OnDestroy {
   /**
    * Fait tourner la pièce de 90° dans le sens horaire
    */
-  rotate() {
+  rotateRight() {
     this.clearActive();
     
     // Calculer la prochaine rotation (0->1->2->3->0)
     const nextRotation = (this.currentRotation + 1) % 4;
+    const next = this.tetrominoes[this.currentTetrominoIndex][nextRotation];
+
+    // Vérifier que la rotation ne fait pas sortir la pièce de la grille
+    const posX = this.currentPosition % this.width;
+    const maxX = Math.max(...next.map(i => (this.currentPosition + i) % this.width));
+    const minX = Math.min(...next.map(i => (this.currentPosition + i) % this.width));
+
+    if (posX + (maxX - minX) >= this.width || posX + minX < 0) {
+      this.draw();
+      return; // Rotation impossible, on abandonne
+    }
+
+    // Système de "wall kicks" : essayer de décaler la pièce si la rotation simple ne marche pas
+    const kicks = [0, -1, 1]; // Essayer : position actuelle, 1 case à gauche, 1 case à droite
+    for (let k of kicks) {
+      if (!this.collision(this.currentPosition + k, next)) {
+        this.currentRotation = nextRotation;
+        this.currentTetromino = next;
+        this.currentPosition += k;
+        break; // Rotation réussie, on sort de la boucle
+      }
+    }
+
+    this.draw();
+  }
+
+  /**
+   * Fait tourner la pièce de 90° dans le sens horaire
+   */
+  rotateLeft() {
+    this.clearActive();
+    
+    // Calculer la prochaine rotation (4->3->2->1->0)
+    const nextRotation = (this.currentRotation - 1 + 4) % 4;
     const next = this.tetrominoes[this.currentTetrominoIndex][nextRotation];
 
     // Vérifier que la rotation ne fait pas sortir la pièce de la grille
@@ -485,7 +520,7 @@ export class AppComponent implements OnInit, OnDestroy {
       // Faire disparaître le message après 2 secondes
       setTimeout(() => {
         this.actionMessage = '';
-      }, 2000);
+      }, 2500);
 
       // Calculer et ajouter les points (avec multiplicateur de niveau)
       const baseScores = [0, 10, 40, 90, 160];
@@ -563,39 +598,59 @@ export class AppComponent implements OnInit, OnDestroy {
     switch (event.key) {
       case 'q':
       case 'ArrowLeft':
-        this.moveLeft();
+        if (this.isRunning) {
+          this.moveLeft();
+        }
         break;
       
       case 'd':
       case 'ArrowRight':
-        this.moveRight();
+        if (this.isRunning) {
+          this.moveRight();
+        }
         break;
       
       case 's':
       case 'ArrowDown':
-        this.moveDown();
+        if (this.isRunning) {
+          this.moveDown();
+        }
         break;
       
-      case 'z':
       case 'm':
-      case 'ArrowUp':
       case 'x':
-        this.rotate();
+        if (this.isRunning) {
+          this.rotateRight();
+        }
+        break;
+
+      case 'l':
+      case 'w':
+        if (this.isRunning) {
+          this.rotateLeft();
+        }
         break;
       
-      case ' ': // Barre d'espace : faire tomber la pièce instantanément
+      case ' ':
+      case 'z':
+      case 'ArrowUp':
         event.preventDefault(); // Empêcher le scroll de la page
+        if (this.isRunning) {
         // Descendre jusqu'en bas
         while (!this.collision(this.currentPosition + this.width, this.currentTetromino)) {
           this.currentPosition += this.width;
         }
         this.draw();
         this.freeze();
+        }
         break;
       
       case 'c':
       case 'Shift':
-        this.hold();
+      case ' ':
+        if (this.isRunning) {
+          this.hold();
+        }
         break;
       
       case 'p': // Pause/Reprendre
