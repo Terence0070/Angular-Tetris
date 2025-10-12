@@ -1,59 +1,11 @@
-# Tetrisangular
+# Tetris Angular
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.5.
+Comme son nom l'indique, il s'agit d'un Tetris fait avec le framework JavaScript de Google : Angular
 
-## Development server
+J'ai commencé à y réfléchir à partir de fin Septembre 2025 (même si le dépôt a été créé à partir d'Octobre 2025 quand après quelques essais infructueux j'ai envie réussi à avoir un code viable pour faire un Tetris).
 
-To start a local development server, run:
+Vous pouvez y jouer directement à partir de ce lien : https://terence0070.github.io/Angular-Tetris/ (n'oubliez par contre pas d'appuyer sur "Start" pour commencer à jouer)
 
-```bash
-ng serve
-```
+Par transparence, je signale que j'ai utilisé l'IA "Claude" afin de commmenter mon code principal de la façon la plus "clean" possible et afin d'avoir un visuel agréable.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+P.S : Si vous voulez vous fixer un objectif, je considère que 20 000 points est un score tout à fait honorable.
